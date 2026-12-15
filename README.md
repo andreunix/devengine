@@ -9,12 +9,20 @@ contracts.
 
 The engine deliberately does **not** include domain repositories, authorization rules, or business models. Consuming applications wire their own domain and register it with the engine's runtime surface.
 
-## Mini ERP: parts inventory and sales
+## Public use case: Mini ERP for parts inventory and sales
 
 [Run the mini ERP](examples/mini-erp) to see how a parts counter can use
 DevEngine's HTTP server, routing, health checks and shutdown handling.
-The example owns the stock rules. Receive 10 filters, sell 3 and try to
-sell 8 more. The last sale returns HTTP 409 and the balance stays at 7.
+The [application](examples/mini-erp/main.go) owns the stock rules.
+The [automated test](examples/mini-erp/main_test.go) sends requests through
+DevEngine's router and checks the result of each step.
+
+| Action | HTTP response | In stock | Sold |
+| --- | --- | ---: | ---: |
+| Register filter F01 | 200 OK | 0 | 0 |
+| Receive 10 filters | 200 OK | 10 | 0 |
+| Sell 3 filters | 200 OK | 7 | 3 |
+| Attempt to sell 8 more | 409 Conflict | 7 | 3 |
 
 ```sh
 # From a checkout with Go 1.27.5 or newer
