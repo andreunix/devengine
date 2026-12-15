@@ -6,6 +6,11 @@ between stable-candidate and experimental packages until v1.0.0.
 
 ## [Unreleased]
 
+### Security
+
+- Require Go 1.27.5 or newer for GO-2026-7038 and GO-2026-7052. CI checks the latest patch of Go 1.27.
+- Update OpenTelemetry to v1.47.0 for GO-2026-6974, pgx to v5.11.0 and refresh pinned CI actions.
+
 ## [0.4.0] - 2026-09-03
 
 ### Added

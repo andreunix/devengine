@@ -196,7 +196,7 @@ go get github.com/andreunix/devengine@v0.4.0
 
 The project uses GitHub Actions with module hygiene, `gofmt`, `go vet`, race
 tests, vulnerability scanning, API compatibility checks, and PostgreSQL 17/18
-integration tests. Baseline: **Go 1.27**.
+integration tests. Baseline: **Go 1.27.5 or newer**.
 
 Runnable, compile-checked examples live under [`examples/`](examples). Version
 stability, platform support, and the release process are documented in
