@@ -6,6 +6,17 @@ between stable-candidate and experimental packages until v1.0.0.
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-14
+
+### Added
+
+- Local mini ERP example with a stock and sales regression test.
+- Manual release option for maintainers on main, using the same release checks.
+
+### Upgrade
+
+Update Go to 1.27.5 or newer before upgrading. No database changes are needed.
+
 ### Security
 
 - Require Go 1.27.5 or newer for GO-2026-7038 and GO-2026-7052. CI checks the latest patch of Go 1.27.

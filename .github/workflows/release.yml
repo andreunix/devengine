@@ -1,6 +1,12 @@
 name: Release
 
 on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'New patch tag (e.g. v0.4.1)'
+        required: true
+        type: string
   push:
     tags:
       - 'v*.*.*'
@@ -93,6 +99,9 @@ jobs:
         shell: bash
         run: |
           current_tag=${GITHUB_REF_NAME}
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            current_tag=$GITHUB_SHA
+          fi
           previous_tag=$(git tag --sort=-version:refname | grep -Fxv "$current_tag" | head -n 1 || true)
           if [[ -z "$previous_tag" ]]; then
             echo "No previous tag; API comparison skipped."
@@ -102,12 +111,26 @@ jobs:
 
   publish:
     name: Publish GitHub Release
+    if: github.event_name == 'push' || github.ref == 'refs/heads/main'
     needs: [quality, integration, vulnerability-scan, api-compatibility]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: github.event_name == 'workflow_dispatch'
+      - name: create annotated patch tag
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          VERSION: ${{ inputs.version }}
+        shell: bash
+        run: |
+          [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+          grep -Fq "## [${VERSION#v}] - " CHANGELOG.md
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' tag -a "$VERSION" "$GITHUB_SHA" -m "$VERSION"
+          git push origin "refs/tags/$VERSION"
       - name: create release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
+          VERSION: ${{ inputs.version || github.ref_name }}
+        run: gh release create "$VERSION" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes

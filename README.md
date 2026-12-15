@@ -9,6 +9,22 @@ contracts.
 
 The engine deliberately does **not** include domain repositories, authorization rules, or business models. Consuming applications wire their own domain and register it with the engine's runtime surface.
 
+## Mini ERP: parts inventory and sales
+
+[Run the mini ERP](examples/mini-erp) to see how a parts counter can use
+DevEngine's HTTP server, routing, health checks and shutdown handling.
+The example owns the stock rules. Receive 10 filters, sell 3 and try to
+sell 8 more. The last sale returns HTTP 409 and the balance stays at 7.
+
+```sh
+# From a checkout with Go 1.27.5 or newer
+go test -v ./examples/mini-erp
+go run ./examples/mini-erp
+```
+
+This is a standalone teaching example with synthetic data. State is held
+in memory and resets on restart. It has no authentication or fiscal processing.
+
 ## Packages
 
 | Package | Description |
@@ -189,7 +205,7 @@ match headers that this trusted boundary overwrites. See
 Pin a tagged release in consuming applications:
 
 ```bash
-go get github.com/andreunix/devengine@v0.4.0
+go get github.com/andreunix/devengine@v0.4.1
 ```
 
 ## CI
